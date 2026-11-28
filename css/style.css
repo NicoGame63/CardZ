@@ -331,5 +331,5 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 .audio-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);font-size:14px;}
 .audio-setting select{max-width:65%;background:#211e19;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px;font:inherit;}
 .audio-setting+.audio-setting{margin-top:12px;}
-.audio-setting input{width:21px;height:21px;accent-color:var(--accent2);}
+.audio-setting input[type="checkbox"]{width:21px;height:21px;accent-color:var(--accent2);flex:0 0 auto;}.audio-setting input[type="range"]{width:min(58%,260px);height:22px;accent-color:var(--accent2);cursor:pointer;}
 @media(max-width:340px){.hud-environment{font-size:12px;padding:2px;}#hud .icon-btn{width:30px;}.hud-left{gap:2px;}}
