@@ -150,7 +150,14 @@
     </section>
 
     <section id="screen-settings" class="screen overlay" style="z-index:60">
-      <div class="panel small"><h2>设置</h2><label class="audio-setting"><span>背景音乐</span><input type="checkbox" id="setting-music"></label><label class="audio-setting"><span>音乐风格</span><select id="setting-music-style"><option value="retro">废土电波 · FC</option><option value="ambient">孤城余响 · 氛围</option><option value="industrial">铁锈脉冲 · 工业</option><option value="elegy">末日挽歌 · 慢板</option></select></label><div class="panel-buttons"><button class="btn btn-primary" id="btn-settings-close">返回</button></div></div>
+      <div class="panel small"><h2>设置</h2>
+        <label class="audio-setting"><span>背景音乐</span><input type="checkbox" id="setting-music"></label>
+        <label class="audio-setting"><span>音乐风格</span><select id="setting-music-style">
+          <option value="cinematic">余烬史诗 · 电影感</option><option value="synthwave">霓虹余生 · 合成器</option><option value="piano">寂静回声 · 钢琴</option><option value="pulse">深渊脉冲 · 节奏</option><option value="orchestral">最后曙光 · 交响</option><option value="ambient">孤城余响 · 氛围</option><option value="industrial">铁锈脉冲 · 工业</option><option value="elegy">末日挽歌 · 慢板</option>
+        </select></label>
+        <label class="audio-setting"><span>背景音乐音量 <b id="setting-music-volume-value">65%</b></span><input type="range" id="setting-music-volume" min="0" max="100" value="65"></label>
+        <label class="audio-setting"><span>音效音量 <b id="setting-sfx-volume-value">75%</b></span><input type="range" id="setting-sfx-volume" min="0" max="100" value="75"></label>
+        <div class="panel-buttons"><button class="btn btn-primary" id="btn-settings-close">返回</button></div></div>
     </section>
 
     <section id="screen-over" class="screen overlay">
