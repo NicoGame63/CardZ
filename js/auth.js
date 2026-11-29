@@ -34,8 +34,8 @@
   async function checkAuthorized(user){
     const {data,error}=await sb.from('profiles').select('is_authorized').eq('id',user.id).maybeSingle();
     if(error){ return {ok:false,reason:'查询授权状态失败：'+error.message}; }
-    if(!data){ return {ok:false,reason:'账号资料尚未初始化，请稍后重试或联系客服。'}; }
-    return {ok:!!data.is_authorized,reason:data.is_authorized?'':'该账号尚未开通游玩权限，请联系客服提供付款凭证后开通。'};
+    if(!data){ return {ok:false,reason:'账号未被授权，请联系客服。'}; }
+    return {ok:!!data.is_authorized,reason:data.is_authorized?'':'该账号尚未被授权，请联系客服。'};
   }
 
   async function enterGame(user){
@@ -72,7 +72,7 @@
       showAuthScreen('已登录：'+session.user.email+'\n'+reason,'err');
       return;
     }
-    showAuthScreen('请登录，或注册新账号后联系客服开通。');
+    showAuthScreen('请登录，或注册新账号。');
   }
 
   function wireTabs(){
@@ -101,9 +101,9 @@
           if(error) throw error;
           if(data.session){
             // 项目关闭了邮箱确认，注册即登录
-            setStatus('注册成功，请联系客服提供付款凭证以开通游玩权限。','ok');
+            setStatus('注册成功。','ok');
           }else{
-            setStatus('注册成功！请前往邮箱完成验证后再登录，然后联系客服开通游玩权限。','ok');
+            setStatus('注册成功！请前往邮箱完成验证。','ok');
           }
         }else{
           setStatus('正在登录…');

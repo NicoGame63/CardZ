@@ -16,7 +16,7 @@
       if(onProgress) onProgress(name,i+1,ENGINE_FILES.length);
       const {data,error}=await supabase.storage.from(ENGINE_BUCKET).createSignedUrl(name,120);
       if(error||!data||!data.signedUrl){
-        throw new Error('没有权限获取游戏文件（'+name+'），请确认该账号已开通授权。'+(error?'\n'+error.message:''));
+        throw new Error('没有游戏权限，请确认该账号已被授权。'+(error?'\n'+error.message:''));
       }
       const res=await fetch(data.signedUrl,{cache:'no-store'});
       if(!res.ok) throw new Error('下载游戏文件失败：'+name+'（HTTP '+res.status+'）');
