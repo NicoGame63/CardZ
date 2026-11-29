@@ -92,7 +92,6 @@
         <div class="menu-buttons">
           <button class="btn btn-primary" id="btn-play">开始游戏</button>
           <button class="btn" id="btn-continue">继续冒险</button>
-          <button class="btn" id="btn-heroes">英雄选择</button>
           <button class="btn" id="btn-codex">图鉴 / 解锁</button>
           <button class="btn" id="btn-settings">设置</button>
           <button class="btn" id="btn-help">游戏说明</button>
@@ -152,6 +151,7 @@
     <section id="screen-settings" class="screen overlay" style="z-index:60">
       <div class="panel small"><h2>设置</h2>
         <label class="audio-setting"><span>背景音乐</span><input type="checkbox" id="setting-music"></label>
+        <label class="audio-setting"><span>游戏音效</span><input type="checkbox" id="setting-sfx"></label>
         <label class="audio-setting"><span>音乐风格</span><select id="setting-music-style">
           <option value="cinematic">余烬史诗 · 电影感</option><option value="synthwave">霓虹余生 · 合成器</option><option value="piano">寂静回声 · 钢琴</option><option value="pulse">深渊脉冲 · 节奏</option><option value="orchestral">最后曙光 · 交响</option><option value="ambient">孤城余响 · 氛围</option><option value="industrial">铁锈脉冲 · 工业</option><option value="elegy">末日挽歌 · 慢板</option>
         </select></label>
@@ -278,6 +278,7 @@
           <button class="tab" data-tab="heroes">英雄</button>
           <button class="tab" data-tab="unlocks">进度</button>
         </div>
+        <div class="panel-buttons codex-back-top"><button class="btn" id="btn-codex-back-top">返回</button></div>
         <div class="codex-body" id="codex-body"></div>
         <div class="panel-buttons"><button class="btn" id="btn-codex-back">返回</button></div>
       </div>
