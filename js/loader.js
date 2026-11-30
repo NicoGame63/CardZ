@@ -8,7 +8,7 @@
   // 引擎文件的加载顺序很重要：后面的文件会用到前面文件挂在 window 上的对象
   // （TEX / CARDS / STORE / RENDER / AUDIO / GAME），必须严格顺序执行。
   const ENGINE_BUCKET='game-engine';
-  const ENGINE_FILES=['textures.js','cards.js','storage.js','render.js','audio.js','game.js','ui.js'];
+  const ENGINE_FILES=['textures.js','cards.js','relics.js','storage.js','render.js','audio.js','game.js','ui.js'];
 
   async function loadEngine(supabase,onProgress){
     for(let i=0;i<ENGINE_FILES.length;i++){

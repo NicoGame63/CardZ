@@ -50,12 +50,12 @@
       await window.ENGINE_LOADER.loadEngine(sb,(name,i,total)=>{
         setStatus('正在加载游戏资源 ('+i+'/'+total+')…');
       });
-      hideAuthScreen();
       // 引擎加载完成后，STORE / GAME / UI 均已挂载到 window 上
       if(window.STORE && window.STORE.cloudInit){
         await window.STORE.cloudInit(sb,user.id);
         if(window.UI_REFRESH_AFTER_CLOUD_SYNC) window.UI_REFRESH_AFTER_CLOUD_SYNC();
       }
+      hideAuthScreen();
       const acc=$('menu-account');
       if(acc) acc.textContent='已登录：'+user.email;
     }catch(e){
