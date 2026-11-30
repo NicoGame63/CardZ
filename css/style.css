@@ -326,7 +326,7 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 /* V1.5.9 audio / HUD / readable logs */
 .hud-environment{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:40px;white-space:nowrap;line-height:1.1;font-size:13px;padding:3px 4px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;}
 @media(max-width:520px){.hud-environment{min-height:36px;}}
-#hud{flex-wrap:wrap;}
+
 #log-line{justify-content:flex-start;min-height:55px;max-height:22dvh;overflow-y:auto;overflow-x:hidden;}
 #log-line .log-entry{flex:0 0 auto;height:auto;min-height:17px;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;}
 .death-reason{margin:-8px 0 18px;text-align:center;color:var(--ink-dim);font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:normal;}
@@ -355,7 +355,35 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 .relic-card[data-medal="bronze"] .relic-symbol{border-color:#b67a50}.relic-card[data-medal="silver"] .relic-symbol{border-color:#9faeb4}.relic-card[data-medal="gold"] .relic-symbol{border-color:#d5aa4d}.relic-card[data-medal="platinum"] .relic-symbol{border-color:#92c4d5}
 .relic-small:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;filter:none;transform:none}.relic-slot.cooling{opacity:.6}.relic-slot:focus-visible,.relic-small:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 @media(max-width:520px){.relic-room{padding:18px 16px}.relic-note{font-size:11px}.relic-room .panel-buttons{margin-top:10px}.relic-room .panel-buttons .btn{padding:9px 18px}}
-#hud .hud-left{flex:0 0 auto;max-width:100%}.hud-relics{order:1;margin-inline:auto}.hud-right{order:2}
-@media(max-width:420px){.hud-right{order:1}.hud-relics{order:2;margin-inline:auto}}
+/* Keep both relic slots on the primary HUD row, including narrow screens. */
+#hud{flex-wrap:nowrap;flex:0 0 auto;align-items:stretch;}
+#hud .hud-left{flex:0 1 auto;min-width:0;}
+#hud .hud-relics{flex:0 0 auto;margin:0;order:0;}
+#hud .hud-right{flex:0 0 auto;order:0;}
+#hud .relic-slot{flex:0 0 auto;padding:0;}
+@media(max-width:480px){
+  #hud{gap:3px;padding-inline:4px;}
+  #hud .hud-left,#hud .hud-right,#hud .hud-relics{gap:3px;}
+  #hud .hud-stat{padding-inline:3px;gap:2px;}
+  #hud .relic-slot{width:26px;padding:0;}
+  #hud .icon-btn{width:32px;flex-basis:32px;}
+  #hud .hud-environment{padding-inline:2px;font-size:12px;}
+  #hud .hud-hp .hud-bar{min-width:44px;}
+  #hud .hud-weapon .hud-icon{display:none;}
+  #hud .hud-weapon .weapon-hud-copy{min-width:0;}
+}
+@media(max-width:360px){
+  #hud{gap:2px;padding-inline:3px;}
+  #hud .hud-left,#hud .hud-right,#hud .hud-relics{gap:2px;}
+  #hud .hud-stat{padding-inline:2px;font-size:11px;}
+  #hud .relic-slot{width:23px;padding:0;font-size:13px;}
+  #hud .icon-btn{width:28px;flex-basis:28px;font-size:14px;}
+  #hud .hud-environment{font-size:11px;padding-inline:1px;}
+  #hud .hud-hp .hud-bar{min-width:40px;}
+  #hud .hud-hp #hp-text{font-size:10px;padding-inline:1px;}
+  #hud .hud-icon{font-size:11px;}
+  #hud .weapon-power{font-size:9px;}
+  #hud .weapon-power b{font-size:11px;}
+}
 .relic-wallet{display:flex;flex-direction:column;gap:4px;align-items:center;background:radial-gradient(ellipse at 50% 0,#4d3825,#201811 78%)}
 .relic-wallet strong{font-size:23px;font-variant-numeric:tabular-nums;line-height:1.15}.relic-wallet small{font-size:11px;color:var(--ink-dim);font-weight:400;letter-spacing:.5px}.relic-setup-summary{flex-basis:100%;font-size:12px;color:var(--ink-dim)}
