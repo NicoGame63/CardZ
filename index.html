@@ -92,6 +92,7 @@
         <div class="menu-buttons">
           <button class="btn btn-primary" id="btn-play">开始游戏</button>
           <button class="btn" id="btn-continue">继续冒险</button>
+          <button class="btn" id="btn-relics">遗物收藏室</button>
           <button class="btn" id="btn-codex">图鉴 / 解锁</button>
           <button class="btn" id="btn-settings">设置</button>
           <button class="btn" id="btn-help">游戏说明</button>
@@ -108,11 +109,16 @@
         <h2>准备出发</h2>
         <div class="setup-block"><h3>选择难度</h3><div class="chip-row" id="difficulty-row"></div></div>
         <div class="setup-block"><h3>选择英雄</h3><div class="hero-row" id="hero-select-row"></div></div>
+        <div class="setup-block"><h3>装备遗物（最多 2 件）</h3><div id="relic-setup" class="relic-setup"></div><button class="btn relic-small" id="btn-setup-relics">打开收藏室</button></div>
         <div class="panel-buttons">
           <button class="btn" id="btn-setup-back">返回</button>
           <button class="btn btn-primary" id="btn-setup-start">进入废土</button>
         </div>
       </div>
+    </section>
+
+    <section id="screen-relics" class="screen">
+      <div class="panel wide relic-room"><h2>遗物收藏室</h2><div id="relic-wallet" class="relic-wallet"></div><p class="relic-note">永久收藏 · 自由装备两件 · 每局全部瓶盖收入自动计入遗物钱包</p><div id="relic-list" class="relic-list"></div><div class="panel-buttons"><button class="btn" id="btn-relics-back">返回</button></div></div>
     </section>
 
     <section id="screen-game" class="screen">
@@ -123,6 +129,7 @@
           <div class="hud-stat hud-weapon" id="weapon-stat" title="战斗力"><span class="hud-icon">⚔</span><span class="weapon-hud-copy"><span id="weapon-name">徒手</span><span class="weapon-power">战力 <b id="weapon-text">0</b></span></span></div>
           <div class="hud-stat hud-gold"><span class="hud-icon">◉</span><span id="gold-text">0</span></div>
         </div>
+        <div id="hud-relics" class="hud-relics" aria-label="遗物栏"></div>
         <div class="hud-right">
           <button class="hud-environment" id="hud-environment" aria-label="昼夜与天气">🌅 ☀️</button>
           <button class="icon-btn" id="btn-ability" title="主动技能">✦</button>
