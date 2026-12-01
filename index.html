@@ -261,6 +261,47 @@
       </div>
     </section>
 
+    <section id="screen-weapon-choice" class="screen overlay choice-overlay">
+      <div class="panel wide weapon-choice-panel">
+        <div class="choice-kicker">武器拾取 · 装备决策</div>
+        <h2>选择最终保留的武器</h2>
+        <p class="choice-intro">你已经装备武器。请比较卡牌与耐久，亲自决定保留哪一把。</p>
+        <div class="weapon-choice-grid">
+          <article class="weapon-choice-card">
+            <h3>当前武器</h3>
+            <div id="weapon-choice-current-art" class="weapon-choice-art"></div>
+            <b id="weapon-choice-current-name"></b>
+            <span id="weapon-choice-current-durability" class="weapon-choice-durability"></span>
+          </article>
+          <div class="weapon-choice-vs">VS</div>
+          <article class="weapon-choice-card new-weapon">
+            <h3>发现的新武器</h3>
+            <div id="weapon-choice-next-art" class="weapon-choice-art"></div>
+            <b id="weapon-choice-next-name"></b>
+            <span id="weapon-choice-next-durability" class="weapon-choice-durability"></span>
+          </article>
+        </div>
+        <div class="panel-buttons weapon-choice-actions">
+          <button class="btn" id="btn-weapon-keep-current">保留当前武器</button>
+          <button class="btn btn-primary" id="btn-weapon-keep-new">换成新武器</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-merchant-item-choice" class="screen overlay choice-overlay">
+      <div class="panel small merchant-item-choice-panel">
+        <div class="choice-kicker">商人购买 · 物品去向</div>
+        <h2>如何处理购买的物品？</h2>
+        <div id="merchant-item-choice-art" class="merchant-item-choice-art"></div>
+        <b id="merchant-item-choice-name" class="merchant-item-choice-name"></b>
+        <p id="merchant-item-choice-text" class="choice-intro"></p>
+        <div class="panel-buttons vertical">
+          <button class="btn btn-primary" id="btn-merchant-item-use">立即使用</button>
+          <button class="btn" id="btn-merchant-item-store">装入背包</button>
+        </div>
+      </div>
+    </section>
+
 
     <section id="screen-survivor" class="screen overlay">
       <div class="panel small survivor-panel">
