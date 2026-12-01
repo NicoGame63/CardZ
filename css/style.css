@@ -387,3 +387,42 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 }
 .relic-wallet{display:flex;flex-direction:column;gap:4px;align-items:center;background:radial-gradient(ellipse at 50% 0,#4d3825,#201811 78%)}
 .relic-wallet strong{font-size:23px;font-variant-numeric:tabular-nums;line-height:1.15}.relic-wallet small{font-size:11px;color:var(--ink-dim);font-weight:400;letter-spacing:.5px}.relic-setup-summary{flex-basis:100%;font-size:12px;color:var(--ink-dim)}
+
+/* ---------- 武器取舍与商人背包交易 ---------- */
+.choice-overlay{z-index:90;background:rgba(8,5,3,.86);backdrop-filter:blur(5px)}
+.weapon-choice-panel{max-width:640px;border-color:rgba(224,160,74,.45);box-shadow:0 20px 70px rgba(0,0,0,.72),0 0 30px rgba(200,117,46,.12)}
+.choice-kicker{text-align:center;color:#c99a5e;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.choice-intro{text-align:center;color:var(--ink-dim);line-height:1.6;margin:0 auto 18px;max-width:480px;font-size:14px}
+.weapon-choice-grid{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:10px;align-items:center}
+.weapon-choice-card{min-width:0;text-align:center;padding:14px 10px 16px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(180deg,rgba(66,50,36,.78),rgba(23,18,14,.92));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.weapon-choice-card.new-weapon{border-color:rgba(224,160,74,.48);background:linear-gradient(180deg,rgba(91,60,29,.48),rgba(26,19,13,.96))}
+.weapon-choice-card h3{font-size:13px;letter-spacing:1px;color:var(--ink-dim);margin:0 0 10px}
+.weapon-choice-art{height:180px;display:flex;justify-content:center;align-items:center;margin-bottom:10px}
+.weapon-choice-img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(0,0,0,.45));border-radius:8px}
+.weapon-choice-card>b{display:block;color:var(--accent2);font-size:16px;margin-bottom:5px}
+.weapon-choice-durability{display:inline-block;color:#f0d6a9;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(224,160,74,.22);font-variant-numeric:tabular-nums}
+.weapon-choice-vs{font-size:12px;font-weight:800;letter-spacing:1px;color:#bda17c;text-align:center}
+.weapon-choice-actions{margin-top:20px}
+.merchant-item-choice-panel{text-align:center;border-color:rgba(224,160,74,.4)}
+.merchant-item-choice-art{height:155px;display:flex;align-items:center;justify-content:center;margin:4px 0 10px}
+.merchant-item-choice-img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(0,0,0,.45));border-radius:8px}
+.merchant-item-choice-name{display:block;color:var(--accent2);font-size:17px;margin-bottom:8px}
+.merchant-item-choice-panel .panel-buttons{margin-top:14px}
+.merchant-sell-section{border-top:1px solid rgba(224,160,74,.28);padding-top:14px;margin-top:8px}
+.merchant-sell-section h3{color:var(--accent2);font-size:16px;letter-spacing:1px;margin:0 0 4px}
+.merchant-sell-note{color:var(--ink-dim);font-size:12px;margin:0 0 10px}
+.merchant-sell-offer{grid-template-columns:auto 1fr minmax(86px,auto);background:rgba(45,55,38,.35);border-color:rgba(111,143,74,.3)}
+@media(max-width:520px){
+  .weapon-choice-panel{padding:20px 12px}
+  .weapon-choice-grid{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px}
+  .weapon-choice-card{padding:10px 5px}
+  .weapon-choice-art{height:140px}
+  .weapon-choice-card h3{font-size:11px}
+  .weapon-choice-card>b{font-size:13px}
+  .weapon-choice-durability{font-size:12px;padding:4px 7px}
+  .weapon-choice-actions{flex-direction:column}
+  .weapon-choice-actions .btn{width:100%}
+  .merchant-sell-offer{grid-template-columns:auto 1fr}
+  .merchant-sell-offer .btn{grid-column:1/-1}
+}
+#screen-backpack-swap{z-index:85}
