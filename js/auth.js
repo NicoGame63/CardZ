@@ -55,6 +55,10 @@
         await window.STORE.cloudInit(sb,user.id);
         if(window.UI_REFRESH_AFTER_CLOUD_SYNC) window.UI_REFRESH_AFTER_CLOUD_SYNC();
       }
+      // 新版引擎必须完成 UI 初始化；兼容仍在部署中的旧引擎。
+      if(window.CARDZ_UI_READY!==true && typeof document.getElementById('btn-play').onclick!=='function'){
+        throw new Error('主菜单初始化失败，请刷新页面并确认网页及私有引擎均已更新。');
+      }
       hideAuthScreen();
       const acc=$('menu-account');
       if(acc) acc.textContent='已登录：'+user.email;

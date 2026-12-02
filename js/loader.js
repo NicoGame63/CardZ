@@ -32,8 +32,14 @@
       const s=document.createElement('script');
       s.src=url;
       s.dataset.engineFile=name;
-      s.onload=()=>{ URL.revokeObjectURL(url); resolve(); };
-      s.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('执行游戏文件失败：'+name)); };
+      let runtimeError=null;
+      const onRuntimeError=e=>{
+        if(e.filename===url) runtimeError=e.message||'未知运行错误';
+      };
+      window.addEventListener('error',onRuntimeError);
+      const cleanup=()=>{window.removeEventListener('error',onRuntimeError);URL.revokeObjectURL(url);};
+      s.onload=()=>{cleanup();if(runtimeError)reject(new Error('执行游戏文件失败：'+name+'：'+runtimeError));else resolve();};
+      s.onerror=()=>{cleanup();reject(new Error('执行游戏文件失败：'+name));};
       document.body.appendChild(s);
     });
   }
