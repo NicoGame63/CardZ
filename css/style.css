@@ -426,3 +426,8 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
   .merchant-sell-offer .btn{grid-column:1/-1}
 }
 #screen-backpack-swap{z-index:85}
+
+.visual-settings-title{margin-top:20px!important;border-top:1px solid var(--line);padding-top:14px;}
+#theme-preview{height:48px;margin:10px 0 14px;border:1px solid #ba8850;border-radius:7px;background:repeating-linear-gradient(45deg,#493022 0 8px,#241b15 8px 16px);box-shadow:inset 0 0 20px #0008;}
+#theme-preview[data-theme="ruins"]{background:repeating-linear-gradient(120deg,transparent 0 20px,#799ba855 21px 22px),linear-gradient(135deg,#17212d,#576a76,#151b22);border-color:#8cb5ca;}
+#theme-preview[data-theme="toxic"]{background:radial-gradient(ellipse at 25% 70%,#a6e54b,#33582d 35%,transparent 60%),repeating-linear-gradient(135deg,#101e13 0 12px,#354b19 12px 20px);border-color:#a9df55;}
