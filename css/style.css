@@ -426,3 +426,9 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
   .merchant-sell-offer .btn{grid-column:1/-1}
 }
 #screen-backpack-swap{z-index:85}
+
+/* 视觉设置：在小屏幕上也能滚动访问所有选项。 */
+#screen-settings .panel{max-height:92dvh;overflow:auto;}
+.theme-preview{height:42px;margin:7px 0 12px;border:1px solid #776047;border-radius:6px;background:repeating-linear-gradient(120deg,#42311f 0 12px,#211a13 13px 17px,#70502e 18px 20px);}
+.theme-preview[data-theme="ruins"]{border-color:#68b5c9;background:repeating-linear-gradient(90deg,transparent 0 30px,#0b141c 31px 35px),repeating-linear-gradient(135deg,#253e48 0 14px,#52636a 15px 17px,#111a20 18px 23px);}
+.theme-preview[data-theme="toxic"]{border-color:#a7db36;background:radial-gradient(ellipse at 20% 60%,#c4eb44 0, #547b18 14%,transparent 35%),radial-gradient(ellipse at 75% 40%,#8bcf2e,#253e18 24%,#101b12 55%);}
