@@ -250,7 +250,7 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 .backpack-slot.filled{border-style:solid;background:linear-gradient(180deg,#34271d,#251b14)}
 .backpack-slot.selected{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(224,160,74,.28) inset}
 .backpack-slot b,.backpack-slot small{display:block}.backpack-slot b{color:var(--accent2);margin-bottom:7px}.backpack-slot small{color:var(--ink-dim);line-height:1.45}
-.backpack-actions{min-height:48px}.backpack-action-hint{color:var(--ink-dim);font-size:13px;align-self:center}
+.backpack-actions{min-height:48px;flex-wrap:wrap}.backpack-action-hint{color:var(--ink-dim);font-size:13px;align-self:center}
 .backpack-swap-text{line-height:1.6;color:var(--ink-dim)}
 .backpack-swap-list{display:flex;flex-direction:column;gap:10px;max-height:45vh;overflow:auto}
 .backpack-keep-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.2);cursor:pointer}
