@@ -38,6 +38,48 @@
     return {ok:!!data.is_authorized,reason:data.is_authorized?'':'该账号尚未被授权，请联系客服。'};
   }
 
+  let fallbackDeviceId=null;
+  function getDeviceIdentity(){
+    let deviceId=null;
+    try{
+      deviceId=localStorage.getItem('cardz_login_device_v1');
+      if(!deviceId){
+        deviceId=window.crypto&&typeof window.crypto.randomUUID==='function'
+          ?window.crypto.randomUUID()
+          :'cardz-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+        localStorage.setItem('cardz_login_device_v1',deviceId);
+      }
+    }catch(e){
+      // 禁用本地存储时仅能在当前页面会话内保持标识。
+      if(!fallbackDeviceId) fallbackDeviceId='cardz-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+      deviceId=fallbackDeviceId;
+    }
+    const ua=(navigator&&navigator.userAgent)||'';
+    const platform=/iPhone|iPad|iPod|Android|Windows|Macintosh|Linux/i.exec(ua);
+    const browser=/Edg\//.test(ua)?'Edge':(/Firefox\//.test(ua)?'Firefox':(/Chrome\//.test(ua)?'Chrome':(/Safari\//.test(ua)?'Safari':'浏览器')));
+    return {deviceId,label:(platform?platform[0]:'未知系统')+' / '+browser};
+  }
+
+  async function registerLoginDevice(){
+    const device=getDeviceIdentity();
+    try{
+      const {data,error}=await sb.rpc('register_login_device',{
+        p_device_id:device.deviceId,
+        p_device_label:device.label
+      });
+      if(error){
+        return {ok:false,reason:'设备数量校验失败：'+error.message+'。请先在 Supabase SQL Editor 执行更新后的 supabase/schema.sql。'};
+      }
+      const result=Array.isArray(data)?data[0]:data;
+      if(!result||result.ok!==true){
+        return {ok:false,reason:(result&&result.reason)||'设备校验未通过，请联系管理员。'};
+      }
+      return {ok:true};
+    }catch(e){
+      return {ok:false,reason:'设备数量校验失败：'+(e.message||'网络错误')};
+    }
+  }
+
   async function enterGame(user){
     showAuthScreen('正在加载游戏资源，请稍候…');
     try{
@@ -72,8 +114,11 @@
     const {data:{session}}=await sb.auth.getSession();
     if(session && session.user){
       const {ok,reason}=await checkAuthorized(session.user);
-      if(ok){ await enterGame(session.user); return; }
-      showAuthScreen('已登录：'+session.user.email+'\n'+reason,'err');
+      if(!ok){ showAuthScreen('已登录：'+session.user.email+'\n'+reason,'err'); return; }
+      const device=await registerLoginDevice();
+      if(!device.ok){ showAuthScreen('已登录：'+session.user.email+'\n'+device.reason,'err'); return; }
+      await enterGame(session.user);
+      return;
       return;
     }
     showAuthScreen('请登录，或注册新账号。');
@@ -114,8 +159,11 @@
           const {data,error}=await sb.auth.signInWithPassword({email,password});
           if(error) throw error;
           const {ok,reason}=await checkAuthorized(data.user);
-          if(ok){ await enterGame(data.user); return; }
-          setStatus(reason,'err');
+          if(!ok){ setStatus(reason,'err'); return; }
+          const device=await registerLoginDevice();
+          if(!device.ok){ setStatus(device.reason,'err'); return; }
+          await enterGame(data.user);
+          return;
         }
       }catch(err){
         setStatus(err.message||'操作失败，请重试','err');
