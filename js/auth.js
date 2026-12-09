@@ -8,6 +8,21 @@
 
   const $ = id => document.getElementById(id);
 
+  function isAlreadyRegisteredSignup(error, data){
+    // Supabase 为避免邮箱枚举，重复注册时可能返回 200，
+    // 并把已有用户的 identities 返回为空数组，而不是返回 error。
+    const code = String(error && error.code || '').toLowerCase();
+    const message = String(error && error.message || '').toLowerCase();
+    const duplicateCodes = ['user_already_exists', 'email_exists'];
+    if(duplicateCodes.includes(code)) return true;
+    if(/already\\s+(registered|exists)|user\\s+already|email.*(already|registered|taken)/i.test(message)){
+      return true;
+    }
+
+    const identities = data && data.user && data.user.identities;
+    return Array.isArray(identities) && identities.length === 0;
+  }
+
   function setStatus(message, className){
     const element = $('auth-status');
     if(!element) return;
@@ -80,7 +95,17 @@
         if(mode === 'signup'){
           setStatus('正在注册，请稍候…');
           const {data, error} = await sb.auth.signUp({email, password});
+
+          // 先识别 Supabase 的“空 identities”重复账号响应，
+          // 否则会把已注册邮箱误报为注册成功。
+          if(isAlreadyRegisteredSignup(error, data)){
+            setStatus('该邮箱已经注册，请切换到“登录”并使用原账号密码登录。', 'err');
+            return;
+          }
           if(error) throw error;
+          if(!data || !data.user){
+            throw new Error('注册服务未返回有效账号信息，请稍后重试。');
+          }
 
           if(data && data.session){
             // 注册即登录的项目也先退出本地会话；新账号需完成管理员授权后才能进入游戏。
