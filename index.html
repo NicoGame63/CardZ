@@ -65,8 +65,8 @@
         <p class="game-subtitle">请登录已开通的账号</p>
 
         <div class="auth-tabs">
-          <button class="auth-tab active" data-mode="login">登录</button>
-          <button class="auth-tab" data-mode="signup">注册新账号</button>
+          <button type="button" class="auth-tab active" data-mode="login" aria-pressed="true">登录</button>
+          <button type="button" class="auth-tab" data-mode="signup" aria-pressed="false">注册新账号</button>
         </div>
 
         <form id="auth-form" autocomplete="on">
@@ -364,6 +364,6 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/assets.js"></script>
   <script src="js/loader.js?v=167-menu-fix1"></script>
-  <script src="js/auth.js?v=172-device-limit"></script>
+  <script src="js/auth.js?v=172-auth-init-fix1"></script>
 </body>
 </html>
