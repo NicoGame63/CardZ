@@ -1,188 +1,322 @@
 (function(){
   'use strict';
 
-  if(!window.supabase || !window.SUPABASE_URL || window.SUPABASE_URL.indexOf('YOUR-PROJECT-REF')>=0){
-    // 还没有配置 supabase-config.js，直接提示，不再往下走
-    document.addEventListener('DOMContentLoaded',()=>{
-      setStatus('尚未配置 Supabase（请编辑 js/supabase-config.js）','err');
-    });
-    return;
+  let mode = 'login';
+  let sb = null;
+  let initialized = false;
+  let fallbackDeviceId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function setStatus(message, className){
+    const element = $('auth-status');
+    if(!element) return;
+    element.textContent = message || '';
+    element.className = 'auth-status' + (className ? ' ' + className : '');
   }
 
-  const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-  window.SB = sb; // 方便调试 / 供引擎内 storage.js 使用
-
-  let mode='login'; // 'login' | 'signup'
-  const $=id=>document.getElementById(id);
-
-  function setStatus(msg,cls){
-    const el=$('auth-status');
-    if(!el) return;
-    el.textContent=msg||'';
-    el.className='auth-status'+(cls?(' '+cls):'');
-  }
-
-  function showAuthScreen(msg,cls){
-    $('screen-auth').classList.add('active');
-    if(msg!==undefined) setStatus(msg,cls);
+  function showAuthScreen(message, className){
+    const screen = $('screen-auth');
+    if(screen) screen.classList.add('active');
+    if(message !== undefined) setStatus(message, className);
   }
 
   function hideAuthScreen(){
-    $('screen-auth').classList.remove('active');
+    const screen = $('screen-auth');
+    if(screen) screen.classList.remove('active');
+  }
+
+  function setMode(nextMode){
+    mode = nextMode === 'signup' ? 'signup' : 'login';
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const submit = $('auth-submit');
+    if(submit) submit.textContent = mode === 'signup' ? '注册' : '登录';
+    const password = $('auth-password');
+    if(password) password.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    setStatus('');
+  }
+
+  function wireTabs(){
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      // 明确使用 click 监听；即使 Supabase 未加载，模式切换也必须可用。
+      tab.addEventListener('click', event => {
+        event.preventDefault();
+        setMode(tab.dataset.mode);
+      });
+    });
+  }
+
+  function wireForm(){
+    const form = $('auth-form');
+    if(!form) return;
+
+    form.addEventListener('submit', async event => {
+      // 无论 Supabase 是否可用，都先阻止浏览器原生提交，避免页面刷新并清空输入框。
+      event.preventDefault();
+      event.stopPropagation();
+
+      const submit = $('auth-submit');
+      if(!submit || submit.disabled) return;
+
+      const email = ($('auth-email')?.value || '').trim();
+      const password = $('auth-password')?.value || '';
+      if(!email || !password){
+        setStatus('请输入邮箱和密码。', 'err');
+        return;
+      }
+      if(!sb){
+        setStatus('登录服务尚未就绪。请检查网络连接后刷新页面；如果仍然失败，请联系管理员。', 'err');
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = mode === 'signup' ? '正在注册…' : '正在登录…';
+
+      try{
+        if(mode === 'signup'){
+          setStatus('正在注册，请稍候…');
+          const {data, error} = await sb.auth.signUp({email, password});
+          if(error) throw error;
+
+          if(data && data.session){
+            // 注册即登录的项目也先退出本地会话；新账号需完成管理员授权后才能进入游戏。
+            await signOutLocal();
+            setStatus('注册成功！账号尚未授权，请联系客服开通后再登录。', 'ok');
+          }else{
+            setStatus('注册申请已提交！请前往邮箱完成验证；验证后请联系客服开通游戏权限。', 'ok');
+          }
+        }else{
+          setStatus('正在验证账号…');
+          const {data, error} = await sb.auth.signInWithPassword({email, password});
+          if(error) throw error;
+          if(!data || !data.user) throw new Error('登录未返回有效账号，请重试。');
+
+          const authorization = await checkAuthorized(data.user);
+          if(!authorization.ok){
+            await signOutLocal();
+            setStatus(authorization.reason, 'err');
+            return;
+          }
+
+          const device = await registerLoginDevice();
+          if(!device.ok){
+            // 第三台设备即使密码正确也不能保留本地登录会话。
+            await signOutLocal();
+            setStatus(device.reason, 'err');
+            return;
+          }
+
+          await enterGame(data.user);
+        }
+      }catch(error){
+        setStatus(error && error.message ? error.message : '操作失败，请检查网络后重试。', 'err');
+      }finally{
+        submit.disabled = false;
+        submit.textContent = mode === 'signup' ? '注册' : '登录';
+      }
+    });
+  }
+
+  function loadFallbackSupabase(){
+    if(window.supabase) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';
+      script.async = true;
+      script.onload = () => resolve(!!window.supabase);
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
+
+  function getDeviceIdentity(){
+    let deviceId = null;
+    try{
+      deviceId = localStorage.getItem('cardz_login_device_v1');
+      if(!deviceId){
+        deviceId = window.crypto && typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID()
+          : 'cardz-' + Date.now().toString(36) + '-' +
+            Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        localStorage.setItem('cardz_login_device_v1', deviceId);
+      }
+    }catch(error){
+      // 浏览器禁用本地存储时仅能在当前页面会话内保持设备标识。
+      if(!fallbackDeviceId){
+        fallbackDeviceId = 'cardz-' + Date.now().toString(36) + '-' +
+          Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      }
+      deviceId = fallbackDeviceId;
+    }
+
+    const userAgent = (navigator && navigator.userAgent) || '';
+    const platform = /iPhone|iPad|iPod|Android|Windows|Macintosh|Linux/i.exec(userAgent);
+    const browser = /Edg\//.test(userAgent) ? 'Edge' :
+      (/Firefox\//.test(userAgent) ? 'Firefox' :
+      (/Chrome\//.test(userAgent) ? 'Chrome' :
+      (/Safari\//.test(userAgent) ? 'Safari' : '浏览器')));
+    return {
+      deviceId,
+      label: (platform ? platform[0] : '未知系统') + ' / ' + browser
+    };
   }
 
   async function checkAuthorized(user){
-    const {data,error}=await sb.from('profiles').select('is_authorized').eq('id',user.id).maybeSingle();
-    if(error){ return {ok:false,reason:'查询授权状态失败：'+error.message}; }
-    if(!data){ return {ok:false,reason:'账号未被授权，请联系客服。'}; }
-    return {ok:!!data.is_authorized,reason:data.is_authorized?'':'该账号尚未被授权，请联系客服。'};
-  }
-
-  let fallbackDeviceId=null;
-  function getDeviceIdentity(){
-    let deviceId=null;
-    try{
-      deviceId=localStorage.getItem('cardz_login_device_v1');
-      if(!deviceId){
-        deviceId=window.crypto&&typeof window.crypto.randomUUID==='function'
-          ?window.crypto.randomUUID()
-          :'cardz-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
-        localStorage.setItem('cardz_login_device_v1',deviceId);
-      }
-    }catch(e){
-      // 禁用本地存储时仅能在当前页面会话内保持标识。
-      if(!fallbackDeviceId) fallbackDeviceId='cardz-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
-      deviceId=fallbackDeviceId;
-    }
-    const ua=(navigator&&navigator.userAgent)||'';
-    const platform=/iPhone|iPad|iPod|Android|Windows|Macintosh|Linux/i.exec(ua);
-    const browser=/Edg\//.test(ua)?'Edge':(/Firefox\//.test(ua)?'Firefox':(/Chrome\//.test(ua)?'Chrome':(/Safari\//.test(ua)?'Safari':'浏览器')));
-    return {deviceId,label:(platform?platform[0]:'未知系统')+' / '+browser};
+    const {data, error} = await sb
+      .from('profiles')
+      .select('is_authorized')
+      .eq('id', user.id)
+      .maybeSingle();
+    if(error) return {ok:false, reason:'查询授权状态失败：' + error.message};
+    if(!data) return {ok:false, reason:'账号未被授权，请联系客服。'};
+    return {
+      ok: !!data.is_authorized,
+      reason: data.is_authorized ? '' : '该账号尚未被授权，请联系客服。'
+    };
   }
 
   async function registerLoginDevice(){
-    const device=getDeviceIdentity();
+    const device = getDeviceIdentity();
     try{
-      const {data,error}=await sb.rpc('register_login_device',{
-        p_device_id:device.deviceId,
-        p_device_label:device.label
+      const {data, error} = await sb.rpc('register_login_device', {
+        p_device_id: device.deviceId,
+        p_device_label: device.label
       });
       if(error){
-        return {ok:false,reason:'设备数量校验失败：'+error.message+'。请先在 Supabase SQL Editor 执行更新后的 supabase/schema.sql。'};
+        return {
+          ok:false,
+          reason:'设备数量校验失败：' + error.message +
+            '。请确认管理员已在 Supabase 执行更新版 supabase/schema.sql。'
+        };
       }
-      const result=Array.isArray(data)?data[0]:data;
-      if(!result||result.ok!==true){
-        return {ok:false,reason:(result&&result.reason)||'设备校验未通过，请联系管理员。'};
+      const result = Array.isArray(data) ? data[0] : data;
+      if(!result || result.ok !== true){
+        return {
+          ok:false,
+          reason:(result && result.reason) || '设备校验未通过，请联系管理员。'
+        };
       }
       return {ok:true};
-    }catch(e){
-      return {ok:false,reason:'设备数量校验失败：'+(e.message||'网络错误')};
+    }catch(error){
+      return {
+        ok:false,
+        reason:'设备数量校验失败：' + (error && error.message ? error.message : '网络错误')
+      };
+    }
+  }
+
+  async function signOutLocal(){
+    if(!sb) return;
+    try{
+      // 只清除当前设备的会话，不影响另外一台已登记设备。
+      await sb.auth.signOut({scope:'local'});
+    }catch(error){
+      // 退出失败不覆盖原始的设备限制错误提示。
     }
   }
 
   async function enterGame(user){
     showAuthScreen('正在加载游戏资源，请稍候…');
     try{
-      // 先拉素材：内部会装好路径拦截，引擎脚本执行时才能正确取到 assets/*
       if(window.ASSET_LOADER){
-        await window.ASSET_LOADER.loadAssets(sb,(name,i,total)=>{
-          setStatus('正在加载素材 ('+i+'/'+total+')…');
+        await window.ASSET_LOADER.loadAssets(sb, (name, index, total) => {
+          setStatus('正在加载素材 (' + index + '/' + total + ')…');
         });
       }
-      await window.ENGINE_LOADER.loadEngine(sb,(name,i,total)=>{
-        setStatus('正在加载游戏资源 ('+i+'/'+total+')…');
+      await window.ENGINE_LOADER.loadEngine(sb, (name, index, total) => {
+        setStatus('正在加载游戏资源 (' + index + '/' + total + ')…');
       });
-      // 引擎加载完成后，STORE / GAME / UI 均已挂载到 window 上
+
       if(window.STORE && window.STORE.cloudInit){
-        await window.STORE.cloudInit(sb,user.id);
+        await window.STORE.cloudInit(sb, user.id);
         if(window.UI_REFRESH_AFTER_CLOUD_SYNC) window.UI_REFRESH_AFTER_CLOUD_SYNC();
       }
-      // 新版引擎必须完成 UI 初始化；兼容仍在部署中的旧引擎。
-      if(window.CARDZ_UI_READY!==true && typeof document.getElementById('btn-play').onclick!=='function'){
+
+      const playButton = $('btn-play');
+      if(window.CARDZ_UI_READY !== true && (!playButton || typeof playButton.onclick !== 'function')){
         throw new Error('主菜单初始化失败，请刷新页面并确认网页及私有引擎均已更新。');
       }
+
       hideAuthScreen();
-      const acc=$('menu-account');
-      if(acc) acc.textContent='已登录：'+user.email;
-    }catch(e){
-      showAuthScreen('加载游戏失败：'+e.message,'err');
+      const account = $('menu-account');
+      if(account) account.textContent = '已登录：' + (user.email || '');
+    }catch(error){
+      showAuthScreen('加载游戏失败：' + (error && error.message ? error.message : '未知错误'), 'err');
     }
   }
 
   async function boot(){
     setStatus('正在连接…');
-    const {data:{session}}=await sb.auth.getSession();
+    const {data, error} = await sb.auth.getSession();
+    if(error) throw error;
+    const session = data && data.session;
     if(session && session.user){
-      const {ok,reason}=await checkAuthorized(session.user);
-      if(!ok){ showAuthScreen('已登录：'+session.user.email+'\n'+reason,'err'); return; }
-      const device=await registerLoginDevice();
-      if(!device.ok){ showAuthScreen('已登录：'+session.user.email+'\n'+device.reason,'err'); return; }
+      const authorization = await checkAuthorized(session.user);
+      if(!authorization.ok){
+        await signOutLocal();
+        showAuthScreen(authorization.reason, 'err');
+        return;
+      }
+
+      const device = await registerLoginDevice();
+      if(!device.ok){
+        await signOutLocal();
+        showAuthScreen(device.reason, 'err');
+        return;
+      }
       await enterGame(session.user);
-      return;
       return;
     }
     showAuthScreen('请登录，或注册新账号。');
   }
 
-  function wireTabs(){
-    document.querySelectorAll('.auth-tab').forEach(tab=>{
-      tab.onclick=()=>{
-        document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
-        tab.classList.add('active');
-        mode=tab.dataset.mode;
-        $('auth-submit').textContent=mode==='signup'?'注册':'登录';
-        setStatus('');
-      };
-    });
-  }
+  async function initialize(){
+    if(initialized) return;
+    initialized = true;
 
-  function wireForm(){
-    $('auth-form').addEventListener('submit',async(e)=>{
-      e.preventDefault();
-      const email=$('auth-email').value.trim();
-      const password=$('auth-password').value;
-      if(!email||!password) return;
-      $('auth-submit').disabled=true;
-      try{
-        if(mode==='signup'){
-          setStatus('正在注册…');
-          const {data,error}=await sb.auth.signUp({email,password});
-          if(error) throw error;
-          if(data.session){
-            // 项目关闭了邮箱确认，注册即登录
-            setStatus('注册成功。','ok');
-          }else{
-            setStatus('注册成功！请前往邮箱完成验证。','ok');
-          }
-        }else{
-          setStatus('正在登录…');
-          const {data,error}=await sb.auth.signInWithPassword({email,password});
-          if(error) throw error;
-          const {ok,reason}=await checkAuthorized(data.user);
-          if(!ok){ setStatus(reason,'err'); return; }
-          const device=await registerLoginDevice();
-          if(!device.ok){ setStatus(device.reason,'err'); return; }
-          await enterGame(data.user);
-          return;
-        }
-      }catch(err){
-        setStatus(err.message||'操作失败，请重试','err');
-      }finally{
-        $('auth-submit').disabled=false;
+    // 先绑定界面，再初始化网络服务，避免 CDN 加载失败时按钮完全失效。
+    wireTabs();
+    wireForm();
+    setMode('login');
+
+    if(!window.supabase){
+      setStatus('正在连接登录服务…');
+      const loaded = await loadFallbackSupabase();
+      if(!loaded){
+        setStatus('登录服务加载失败。请检查手机/电脑网络，刷新页面后重试。登录和注册按钮仍可正常切换。', 'err');
+        return;
       }
-    });
+    }
+
+    if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY ||
+       window.SUPABASE_URL.indexOf('YOUR-PROJECT-REF') >= 0){
+      setStatus('尚未正确配置 Supabase，请联系管理员。', 'err');
+      return;
+    }
+
+    try{
+      sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      window.SB = sb;
+      await boot();
+    }catch(error){
+      showAuthScreen('登录服务初始化失败：' + (error && error.message ? error.message : '未知错误'), 'err');
+    }
   }
 
-  window.AUTH={
-    logout: async()=>{
-      try{ await sb.auth.signOut(); }catch(e){}
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', initialize, {once:true});
+  }else{
+    initialize();
+  }
+
+  window.AUTH = {
+    logout: async function(){
+      await signOutLocal();
       location.reload();
     }
   };
-
-  document.addEventListener('DOMContentLoaded',()=>{
-    wireTabs();
-    wireForm();
-    boot();
-  });
 })();
