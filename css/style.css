@@ -434,3 +434,6 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 .theme-preview[data-theme="toxic"]{border-color:#a7db36;background:radial-gradient(ellipse at 20% 60%,#c4eb44 0, #547b18 14%,transparent 35%),radial-gradient(ellipse at 75% 40%,#8bcf2e,#253e18 24%,#101b12 55%);}
 
 #hud-days{cursor:default;font-variant-numeric:tabular-nums;}
+
+.theme-preview[data-theme="frost"]{border-color:#bceaff;background:repeating-linear-gradient(55deg,#17354c 0 13px,#8bcaf2 14px 16px,#254e70 17px 28px)}
+.theme-preview[data-theme="neon"]{border-color:#eb66ff;background:repeating-linear-gradient(90deg,#180e32 0 22px,#b133e0 23px 25px,#24154b 26px 42px)}
