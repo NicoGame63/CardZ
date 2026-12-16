@@ -437,3 +437,6 @@ html,body{margin:0;height:100%;font-family:"Georgia","Songti SC",serif;color:var
 
 .theme-preview[data-theme="frost"]{border-color:#bceaff;background:repeating-linear-gradient(55deg,#17354c 0 13px,#8bcaf2 14px 16px,#254e70 17px 28px)}
 .theme-preview[data-theme="neon"]{border-color:#eb66ff;background:repeating-linear-gradient(90deg,#180e32 0 22px,#b133e0 23px 25px,#24154b 26px 42px)}
+
+/* World ranking */
+.tabs{flex-wrap:wrap}.ranking-hall{grid-column:1/-1;padding:18px;border:1px solid #b18a56;border-radius:12px;background:radial-gradient(ellipse at top,#46351b,#17120e 75%);color:#ead4a1;box-shadow:inset 0 0 25px #b18a5633}.ranking-hall h3{text-align:center;font-size:1.65rem;color:#ffd77e;letter-spacing:.15em}.ranking-status{text-align:center;font-size:.8rem;opacity:.8}.ranking-row{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:8px;align-items:center;padding:12px 8px;border-bottom:1px solid #b18a5640;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ranking-header{font-weight:bold;color:#c9a66a}.ranking-podium{color:#ffdc8d;font-weight:bold}.ranking-self{border:2px solid #ffd36b;border-radius:8px;background:#b18a5633;box-shadow:0 0 12px #e0b24a88;margin:5px 0}.merchant-item-choice-panel [hidden]{display:none!important}
