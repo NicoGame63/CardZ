@@ -21,15 +21,15 @@ drop trigger if exists cardz_capture_score on public.saves;
 create trigger cardz_capture_score after insert or update of meta on public.saves for each row execute function public.cardz_capture_score();
 insert into public.cardz_high_scores(user_id,score) select user_id,public.cardz_score_from_meta(meta) from public.saves
 on conflict(user_id) do update set score=greatest(cardz_high_scores.score,excluded.score);
-create or replace function public.cardz_leaderboard() returns table(position bigint, player text, score bigint, is_self boolean)
+create or replace function public.cardz_leaderboard() returns table("position" bigint, player text, score bigint, is_self boolean)
 language sql stable security definer set search_path = pg_catalog, public as $$
   with ranked as (
-    select row_number() over(order by coalesce(h.score,0) desc,p.id) as position,
+    select row_number() over(order by coalesce(h.score,0) desc,p.id) as "position",
       case when length(coalesce(p.email,''))>=5 then left(p.email,2)||'***'||right(p.email,2) else '***' end as player,
       coalesce(h.score,0) as score, p.id=auth.uid() as is_self
     from public.profiles p left join public.cardz_high_scores h on h.user_id=p.id
     where p.is_authorized and exists(select 1 from public.profiles caller where caller.id=auth.uid() and caller.is_authorized)
-  ) select r.position,r.player,r.score,r.is_self from ranked r where r.position<=10 or r.is_self order by r.position;
+  ) select r."position",r.player,r.score,r.is_self from ranked r where r."position"<=10 or r.is_self order by r."position";
 $$;
 revoke all on function public.cardz_leaderboard() from public,anon;
 grant execute on function public.cardz_leaderboard() to authenticated;
