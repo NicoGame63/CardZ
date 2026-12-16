@@ -1,3 +1,11 @@
+// Browser shortcut deterrent only; client-side code is not a security boundary.
+(function(){
+  window.addEventListener('keydown',function(e){
+    const k=e.key.toLowerCase();
+    if(k==='f12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.metaKey&&e.altKey&&['i','j','c'].includes(k))||((e.ctrlKey||e.metaKey)&&k==='u')){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  window.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,[contenteditable=true]'))e.preventDefault();},true);
+})();
 (function(){
   'use strict';
 
