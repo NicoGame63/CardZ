@@ -13,6 +13,7 @@
   let sb = null;
   let initialized = false;
   let fallbackDeviceId = null;
+  let authorizationTimer = null, authorizationCheckBusy = false, sessionUser = null;
 
   const $ = id => document.getElementById(id);
 
@@ -253,6 +254,7 @@
   }
 
   async function enterGame(user){
+    sessionUser=user; startAuthorizationWatch(user);
     showAuthScreen('正在加载游戏资源，请稍候…');
     try{
       if(window.ASSET_LOADER){
@@ -307,6 +309,45 @@
     showAuthScreen('请登录，或注册新账号。');
   }
 
+
+  function stopAuthorizationWatch(){ if(authorizationTimer){clearInterval(authorizationTimer);authorizationTimer=null;} }
+  async function revalidateAuthorization(user){
+    if(!sb||!user||authorizationCheckBusy)return;
+    authorizationCheckBusy=true;
+    try{
+      const result=await checkAuthorized(user);
+      if(!result.ok){ stopAuthorizationWatch(); if(window.STORE&&window.STORE.cloudInit){} await signOutLocal(); sessionUser=null; showAuthScreen('游戏授权已失效：'+result.reason+'。当前会话已退出。','err'); }
+    }catch(error){ /* 短暂网络故障不立即踢出；下次定时或页面恢复时重试 */ }
+    finally{authorizationCheckBusy=false;}
+  }
+  function startAuthorizationWatch(user){
+    stopAuthorizationWatch();
+    authorizationTimer=setInterval(()=>revalidateAuthorization(user),60000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)revalidateAuthorization(user);});
+    window.addEventListener('focus',()=>revalidateAuthorization(user));
+  }
+  async function manageDevices(){
+    if(!sb){setStatus('登录服务尚未就绪。','err');return;}
+    try{
+      const {data,error}=await sb.rpc('list_my_login_devices'); if(error)throw error;
+      const rows=Array.isArray(data)?data:[];
+      if(!rows.length){alert('没有登记的设备。');return;}
+      const current=getDeviceIdentity().deviceId;
+      const lines=rows.map((d,i)=>(i+1)+'. '+d.device_label+' · 最近活动 '+new Date(d.last_seen).toLocaleString()+(d.device_id===current?'（当前设备）':''));
+      const choices=rows.filter(d=>d.device_id!==current);
+      if(!choices.length){alert('当前只有本设备登记。');return;}
+      const promptText='已登记设备：\n'+lines.join('\n')+'\n\n输入要解绑的设备序号（不能解绑当前设备）：';
+      const answer=window.prompt(promptText); if(answer===null)return;
+      const index=Number(answer)-1, chosen=rows[index];
+      if(!chosen||chosen.device_id===current){alert('序号无效，或不能解绑当前设备。');return;}
+      if(!window.confirm('确定解绑 '+chosen.device_label+'？该设备下次访问时需要重新登记。'))return;
+      const removed=await sb.rpc('remove_my_login_device',{p_device_id:chosen.device_id,p_current_device_id:current}); if(removed.error)throw removed.error;
+      const result=Array.isArray(removed.data)?removed.data[0]:removed.data;
+      if(result&&result.ok===false)throw new Error(result.reason||'解绑失败');
+      alert('设备已解绑。');
+    }catch(error){alert('设备管理失败：'+(error&&error.message||'未知错误'));}
+  }
+
   async function initialize(){
     if(initialized) return;
     initialized = true;
@@ -347,9 +388,8 @@
   }
 
   window.AUTH = {
-    logout: async function(){
-      await signOutLocal();
-      location.reload();
-    }
+    manageDevices,
+    logout: async function(){ stopAuthorizationWatch(); sessionUser=null; await signOutLocal(); location.reload(); }
   };
+  document.addEventListener('DOMContentLoaded',()=>{const account=$('menu-account');if(account){account.title='点击管理登录设备';account.style.cursor='pointer';account.addEventListener('click',manageDevices);}});
 })();
